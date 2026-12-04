@@ -1,0 +1,25 @@
+{
+  "judul": "SMP Negeri 32 OKU",
+  "subjudul": "Pilih layanan yang ingin Anda buka.",
+  "footer": "Kecamatan Baturaja Timur",
+  "layanan": [
+    {
+      "id": "kelulusan",
+      "nama": "Pengumuman Kelulusan",
+      "deskripsi": "Lihat status kelulusan siswa.",
+      "url": "https://script.google.com/macros/s/AKfycbw5Y69NQh8dMKgcO8_YNwW5qmW3QZLTNKNnZ4q1n7HhiFHkY6UtJKY6tQG6_0suUUmLnA/exec",
+      "warna": "biru",
+      "buka": true,
+      "pesanTutup": "Belum dibuka"
+    },
+    {
+      "id": "tka",
+      "nama": "Hasil TKA",
+      "deskripsi": "Lihat hasil Tes Kemampuan Akademik.",
+      "url": "https://script.google.com/macros/s/AKfycbw5Y69NQh8dMKgcO8_YNwW5qmW3QZLTNKNnZ4q1n7HhiFHkY6UtJKY6tQG6_0suUUmLnA/exec",
+      "warna": "merah",
+      "buka": true,
+      "pesanTutup": "Belum dibuka"
+    }
+  ]
+}

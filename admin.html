@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Pengaturan Layanan</title><link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12284a;--muted:#52627d;--paper:#f4f8fc;--card:#fff;--line:#d5e1ee;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;font-family:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(#2f8fd8,#2f8fd8) top/100% 8px no-repeat,var(--paper);padding:40px 20px 32px}
+h1,h2,strong.t{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif}
+.c-biru{--a:#2f8fd8;--d:#1d6fb0}.c-merah{--a:#d02a3c;--d:#a81d2d}.c-hijau{--a:#2f7d4f;--d:#236040}.c-emas{--a:#d9a21b;--d:#7a5600}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
+
+main{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px}header img{width:56px;height:56px;object-fit:contain}
+h1{font-size:1.6rem;font-weight:800;line-height:1.15}h2{font-size:1.15rem;margin:32px 0 12px}
+.hint{color:var(--muted);font-size:.9rem;line-height:1.45;margin-top:4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.svc{border-left:6px solid var(--a)}
+label{display:block;font-weight:600;font-size:.9rem;margin-top:12px}
+input[type=text],input[type=url],input[type=password],select{width:100%;margin-top:4px;padding:10px 12px;font:inherit;border:1px solid #b9c8da;border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:14px}.sw input{width:20px;height:20px;accent-color:var(--d)}
+code{display:block;margin-top:4px;padding:8px 10px;background:#eef3f9;border-radius:8px;font-size:.85rem;word-break:break-all}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid #b9c8da;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:#2f8fd8}button.pri{background:#1d6fb0;border-color:#1d6fb0;color:#fff}button.pri:hover{background:#175a91}
+button.del{color:#a81d2d;margin-left:auto}button:disabled{opacity:.5;cursor:default}
+#st{margin-top:14px;padding:10px 14px;border-radius:8px;font-weight:500;line-height:1.45}
+.err{background:#fde8ea;color:#8a1624}.good{background:#e3f3e8;color:#1e5a37}.info{background:#e6f0fa;color:#17497a}
+#dirty{color:#a81d2d;font-weight:600;font-size:.9rem}details{margin-top:12px;color:var(--muted);font-size:.9rem;line-height:1.5}summary{cursor:pointer;font-weight:600;color:var(--ink)}
+</style></head><body><main>
+<header><img src="logo.png" alt=""><div><h1>Pengaturan Layanan</h1><span id="dirty"></span></div></header>
+<p class="hint">Ubah tautan, tambah pintasan, atau tutup layanan sementara. Perubahan baru tampil di halaman utama setelah disimpan ke GitHub.</p>
+
+<h2>Tampilan halaman</h2>
+<div class="box">
+<label>Judul<input type="text" id="judul"></label>
+<label>Kalimat pengantar<input type="text" id="subjudul"></label>
+<label>Teks bawah<input type="text" id="footer"></label>
+</div>
+
+<h2>Layanan</h2><div id="list"></div>
+<button id="tambah" type="button">Tambah layanan</button>
+
+<h2>Simpan</h2>
+<div class="box">
+<strong class="t">Terbitkan langsung ke GitHub</strong>
+<div class="row"><label>Akun GitHub<input type="text" id="ow" autocomplete="off"></label><label>Nama repositori<input type="text" id="rp" autocomplete="off"></label></div>
+<div class="row"><label>Branch<input type="text" id="br" value="main"></label><label>Token akses<input type="password" id="tk" autocomplete="off"></label></div>
+<label class="sw"><input type="checkbox" id="rem"> Ingat token di perangkat ini</label>
+<details><summary>Cara membuat token</summary>Di GitHub buka Settings → Developer settings → Personal access tokens → Fine-grained tokens. Pilih hanya repositori ini, beri izin Contents: Read and write, lalu salin tokennya. Token tersimpan di browser Anda saja dan hanya dikirim ke GitHub. Halaman ini bisa dibuka siapa saja, tetapi tanpa token tidak ada yang bisa mengubah isinya.</details>
+<div class="bar"><button class="pri" id="pub" type="button">Terbitkan ke GitHub</button><button id="unduh" type="button">Unduh config.json</button></div>
+<p class="hint">Setelah terbit, GitHub Pages butuh sekitar 1 menit sebelum halaman utama berubah. Bila memilih unduh, ganti file config.json di repositori secara manual.</p>
+</div>
+<div id="st" role="status" hidden></div>
+
+<script>
+var DEFAULT={"judul": "SMP Negeri 32 OKU", "subjudul": "Pilih layanan yang ingin Anda buka.", "footer": "Kecamatan Baturaja Timur", "layanan": [{"id": "kelulusan", "nama": "Pengumuman Kelulusan", "deskripsi": "Lihat status kelulusan siswa.", "url": "https://script.google.com/macros/s/AKfycbw5Y69NQh8dMKgcO8_YNwW5qmW3QZLTNKNnZ4q1n7HhiFHkY6UtJKY6tQG6_0suUUmLnA/exec", "warna": "biru", "buka": true, "pesanTutup": "Belum dibuka"}, {"id": "tka", "nama": "Hasil TKA", "deskripsi": "Lihat hasil Tes Kemampuan Akademik.", "url": "https://script.google.com/macros/s/AKfycbw5Y69NQh8dMKgcO8_YNwW5qmW3QZLTNKNnZ4q1n7HhiFHkY6UtJKY6tQG6_0suUUmLnA/exec", "warna": "merah", "buka": true, "pesanTutup": "Belum dibuka"}]},cfg,dirty=false,$=function(i){return document.getElementById(i)};
+var BASE=location.origin+location.pathname.replace(/[^\/]*$/,"");
+function mark(v){dirty=v;$("dirty").textContent=v?"Ada perubahan yang belum disimpan":""}
+function say(t,c){var s=$("st");s.hidden=!t;s.textContent=t;s.className=c||"info"}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function field(lbl,type,val,fn){var l=el("label",0,lbl),i=el("input");i.type=type;i.value=val||"";i.addEventListener("input",function(){fn(i.value);mark(true)});l.appendChild(i);return l}
+["judul","subjudul","footer"].forEach(function(k){$(k).addEventListener("input",function(){cfg[k]=this.value;mark(true)})});
+function draw(){
+  ["judul","subjudul","footer"].forEach(function(k){$(k).value=cfg[k]});
+  var L=$("list");L.textContent="";
+  cfg.layanan.forEach(function(s,i){
+    var b=el("div","box svc c-"+s.warna),code=el("code",0,BASE+"#"+s.id);
+    b.appendChild(field("Nama layanan","text",s.nama,function(v){s.nama=v}));
+    b.appendChild(field("Keterangan singkat","text",s.deskripsi,function(v){s.deskripsi=v}));
+    b.appendChild(field("Tautan tujuan (Google Apps Script)","url",s.url,function(v){s.url=v.trim()}));
+    var r=el("div","row");
+    r.appendChild(field("Nama pintasan (huruf kecil, angka, tanda -)","text",s.id,function(v){s.id=v.trim().toLowerCase();code.textContent=BASE+"#"+s.id}));
+    var cl=el("label",0,"Warna"),sel=el("select");
+    [["biru","Biru"],["merah","Merah"],["hijau","Hijau"],["emas","Emas"]].forEach(function(o){var op=el("option",0,o[1]);op.value=o[0];if(o[0]===s.warna)op.selected=true;sel.appendChild(op)});
+    sel.addEventListener("change",function(){s.warna=sel.value;b.className="box svc c-"+s.warna;mark(true)});cl.appendChild(sel);r.appendChild(cl);b.appendChild(r);
+    var sw=el("label","sw"),cb=el("input");cb.type="checkbox";cb.checked=s.buka!==false;
+    var tx=el("span",0,cb.checked?"Layanan dibuka":"Layanan ditutup");
+    sw.appendChild(cb);sw.appendChild(tx);b.appendChild(sw);
+    var pt=field("Keterangan saat ditutup","text",s.pesanTutup,function(v){s.pesanTutup=v});pt.style.display=cb.checked?"none":"block";b.appendChild(pt);
+    cb.addEventListener("change",function(){s.buka=cb.checked;tx.textContent=cb.checked?"Layanan dibuka":"Layanan ditutup";pt.style.display=cb.checked?"none":"block";mark(true)});
+    b.appendChild(el("p","hint","Link pintasan:"));b.appendChild(code);
+    var bar=el("div","bar"),up=el("button",0,"Naik"),dn=el("button",0,"Turun"),de=el("button","del","Hapus");
+    [up,dn,de].forEach(function(x){x.type="button"});up.disabled=i===0;dn.disabled=i===cfg.layanan.length-1;
+    up.onclick=function(){cfg.layanan.splice(i-1,0,cfg.layanan.splice(i,1)[0]);mark(true);draw()};
+    dn.onclick=function(){cfg.layanan.splice(i+1,0,cfg.layanan.splice(i,1)[0]);mark(true);draw()};
+    var t;de.onclick=function(){if(de.dataset.sure){cfg.layanan.splice(i,1);mark(true);draw()}else{de.dataset.sure=1;de.textContent="Klik lagi untuk menghapus";t=setTimeout(function(){delete de.dataset.sure;de.textContent="Hapus"},3000)}};
+    bar.appendChild(up);bar.appendChild(dn);bar.appendChild(de);b.appendChild(bar);L.appendChild(b);
+  });
+  if(!cfg.layanan.length)L.appendChild(el("p","hint","Belum ada layanan. Klik Tambah layanan."));
+}
+$("tambah").onclick=function(){var n=cfg.layanan.length+1;while(cfg.layanan.some(function(x){return x.id==="layanan-"+n}))n++;
+  cfg.layanan.push({id:"layanan-"+n,nama:"Layanan baru",deskripsi:"",url:"",warna:"biru",buka:false,pesanTutup:"Belum dibuka"});mark(true);draw()};
+function check(){
+  var seen={};
+  for(var i=0;i<cfg.layanan.length;i++){var s=cfg.layanan[i],n=s.nama||("nomor "+(i+1));
+    if(!s.nama.trim())return"Layanan nomor "+(i+1)+" belum diberi nama.";
+    if(!/^[a-z0-9-]+$/.test(s.id))return"Nama pintasan “"+n+"” hanya boleh huruf kecil, angka, dan tanda -.";
+    if(seen[s.id])return"Nama pintasan “"+s.id+"” dipakai dua kali. Ganti salah satunya.";seen[s.id]=1;
+    if(s.buka!==false&&!/^https?:\/\//i.test(s.url))return"Tautan “"+n+"” harus diawali https://. Isi tautannya atau tutup layanan ini.";}
+  return"";
+}
+function json(){return JSON.stringify(cfg,null,2)+"\n"}
+$("unduh").onclick=function(){var e=check();if(e)return say(e,"err");
+  var a=el("a");a.href=URL.createObjectURL(new Blob([json()],{type:"application/json"}));a.download="config.json";a.click();mark(false);say("config.json terunduh. Unggah file ini ke repositori GitHub untuk menggantikan yang lama.","good")};
+function b64(s){var u=new TextEncoder().encode(s),r="";u.forEach(function(c){r+=String.fromCharCode(c)});return btoa(r)}
+$("pub").onclick=async function(){
+  var e=check();if(e)return say(e,"err");
+  var o=$("ow").value.trim(),r=$("rp").value.trim(),b=$("br").value.trim()||"main",t=$("tk").value.trim();
+  if(!o||!r||!t)return say("Isi akun GitHub, nama repositori, dan token akses.","err");
+  try{localStorage.setItem("gh",JSON.stringify({o:o,r:r,b:b,t:$("rem").checked?t:""}))}catch(x){}
+  var api="https://api.github.com/repos/"+o+"/"+r+"/contents/config.json",h={Authorization:"Bearer "+t,Accept:"application/vnd.github+json"};
+  $("pub").disabled=true;say("Menyimpan ke GitHub…");
+  try{
+    var g=await fetch(api+"?ref="+encodeURIComponent(b),{headers:h}),sha;
+    if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error("GitHub menolak permintaan (kode "+g.status+"). Periksa akun, repositori, branch, dan token.");
+    var body={message:"Perbarui pengaturan layanan",content:b64(json()),branch:b};if(sha)body.sha=sha;
+    var p=await fetch(api,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},h),body:JSON.stringify(body)});
+    if(!p.ok)throw new Error("Gagal menyimpan (kode "+p.status+"). Pastikan token punya izin Contents: Read and write.");
+    mark(false);say("Tersimpan. Halaman utama akan berubah dalam sekitar 1 menit.","good");
+  }catch(x){say(x.message||"Tidak bisa terhubung ke GitHub. Periksa koneksi internet Anda.","err")}
+  $("pub").disabled=false;
+};
+window.addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue=""}});
+try{var g=JSON.parse(localStorage.getItem("gh")||"{}");$("ow").value=g.o||"";$("rp").value=g.r||"";$("br").value=g.b||"main";$("tk").value=g.t||"";$("rem").checked=!!g.t}catch(x){}
+if(!$("ow").value&&/\.github\.io$/.test(location.hostname)){$("ow").value=location.hostname.split(".")[0];$("rp").value=location.pathname.split("/")[1]||""}
+fetch("config.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){say("config.json belum bisa dimuat, jadi yang tampil adalah pengaturan awal.");return JSON.parse(JSON.stringify(DEFAULT))}).then(function(c){cfg=c;draw()});
+</script></main></body></html>
